@@ -1,0 +1,54 @@
+Essentially I want to create a matlab-style C wrapper for gnuplot
+We'll start with basic plots
+But actually I want to auto-download it
+
+So we'll need to either gitclone or curl it, build the binary from src, and
+add it to bin
+
+Option 1:
+
+A Download
+git clone https://github.com
+cd gnuplot
+./prepare
+
+B Build config (setting the location for installation - $HOME for user-specific (no root priv needed)
+./configure --prefix=$HOME/.local
+
+C Compile and install
+make -j$(nproc)
+sudo make install
+
+D Verify (this could be used to check if a program exists
+gnuplot --version
+
+compile with recommended flags (gcc);
+gcc -Wall -Wextra -std=c11 gnu_wrapper.c -o gnu_wrapper && ./gnu_wrapper
+-Wall: Enables standard compile-time warnings.
+
+-Wextra: Enables additional detailed compiler warnings.
+
+-std=c11: Sets the language standard explicitly to ISO C11.
+
+
+Working with arrays:
+Gnuplot's Inline Data Protocol ('-')
+To stream memory arrays directly down the pipe without reading or writing temporary files on disk, Gnuplot provides special inline file syntax using a hyphen -:
+
+Plaintext
+
+
+plot '-' with lines
+1.0 2.0
+2.0 4.0
+3.0 9.0
+e
+Protocol Rules:
+Issue the plot command specifying inline data: plot '-' with lines (or with points, etc.).
+
+Send each point as ASCII pairs over the pipe: x_val y_val\n.
+
+Send a single letter e on its own line to signal the end of data.
+
+Call fflush() to force the data through the pipe.
+
